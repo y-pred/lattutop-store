@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hanuman and the Sun</title>
+<meta name="claude:search" content="An interactive story game for children aged 3 to 6 and their parents about little Hanuman who mistakes the Sun for a mango. Cartoon characters Hanuman, the smiling Sun and Indra react when tapped. The story shows the world going dark, a bonk on the chin, the wind disappearing and returning. Tap, drag and swipe games with picture buttons, sparkles, narration and confetti. Indian mythology storybook game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;600;700&display=swap">
+<style>
+/* Layout: a 4:3 sky stage with three tappable cartoon actors and iris-wipe page changes; a short story card with big picture buttons below. Dawn-sky palette over deep indigo, saffron buttons. */
+:root{
+  --night:#1B1640; --night-2:#272058; --night-3:#352B72;
+  --saffron:#FF9A3C; --sun:#FFC83D; --coral:#FF5E4D; --leaf:#2FB5A0;
+  --ink:#FFF3DD; --muted:#C9BEE8; --btn-ink:#2A1500;
+  --font-display:'Baloo 2','Trebuchet MS',system-ui,sans-serif;
+  --font-body:'Mukta','Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--night);color:var(--ink);font-family:var(--font-body);font-size:18px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.brand{font-family:var(--font-display);font-weight:800;font-size:1.25rem;letter-spacing:.02em;color:var(--sun)}
+.brand span{color:var(--muted);font-weight:500;font-size:.9rem;margin-left:6px}
+.chips{display:flex;gap:8px}
+.chip{font:600 .9rem var(--font-body);background:transparent;color:var(--muted);border:2px solid var(--night-3);border-radius:999px;padding:4px 14px;min-height:38px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--night-3);color:var(--ink);border-color:var(--saffron)}
+.progress{display:flex;gap:4px;margin-bottom:12px}
+.progress i{flex:1;height:6px;border-radius:3px;background:var(--night-3);transition:background .4s}
+.progress i.on{background:var(--saffron)}
+
+/* ---------- stage ---------- */
+.stage{position:relative;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:var(--sky);isolation:isolate;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.stage[data-scene="title"],.stage[data-scene="wake"],.stage[data-scene="mango"],.stage[data-scene="ask"]{--sky:linear-gradient(180deg,#2B2A7A 0%,#8A3F8F 38%,#FF7A4D 70%,#FFC76B 100%)}
+.stage[data-scene="fly"]{--sky:linear-gradient(180deg,#1E2A8A 0%,#4F5BD0 45%,#FF9F5A 100%)}
+.stage[data-scene="sunvisit"]{--sky:radial-gradient(circle at 70% 40%,#FFE08A 0%,#FF9A3C 35%,#5B2B8A 100%)}
+.stage[data-scene="dark"]{--sky:linear-gradient(180deg,#0B0A26,#1B1650 60%,#2A2060)}
+.stage[data-scene="indra"]{--sky:linear-gradient(180deg,#1F1655,#5B3F98 55%,#D98A68)}
+.stage[data-scene="fall"]{--sky:linear-gradient(180deg,#2A2070,#6A4CA8 60%,#C58AA8)}
+.stage[data-scene="wind"]{--sky:linear-gradient(180deg,#22284A,#46557A)}
+.stage[data-scene="gifts"]{--sky:linear-gradient(180deg,#3A2B86,#B25BA0 55%,#FFB347)}
+.stage[data-scene="blow"]{--sky:linear-gradient(180deg,#2E3A78,#6F86C4 60%,#F2C98A)}
+.stage[data-scene="end"]{--sky:linear-gradient(180deg,#3E57D6,#7FB4F0 50%,#FFD98A)}
+.stage.hit{animation:shake .5s}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
+
+.cloud{position:absolute;height:6%;width:20%;background:#fff;border-radius:99px;opacity:.8;animation:drift 38s linear infinite;z-index:0}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:42%;aspect-ratio:1;left:14%;bottom:30%}
+.cloud::after{width:56%;aspect-ratio:1;left:38%;bottom:20%}
+.c1{top:12%;left:-25%}
+.c2{top:30%;left:-25%;animation-duration:52s;animation-delay:-20s;transform:scale(.7)}
+.c3{top:46%;left:-25%;animation-duration:44s;animation-delay:-8s;transform:scale(1.2)}
+[data-scene="wind"] .cloud{opacity:.18;animation-play-state:paused}
+[data-scene="sunvisit"] .cloud,[data-scene="dark"] .cloud{opacity:.2}
+@keyframes drift{to{left:110%}}
+
+/* actors: the wrapper moves between pages, the image inside idles and reacts */
+.actor{position:absolute;left:var(--x,50%);top:var(--y,60%);width:var(--w,24%);padding:0;border:0;background:none;cursor:pointer;opacity:var(--o,1);
+  transform:translate(-50%,-50%) scale(var(--s,1)) rotate(var(--r,0deg));
+  transition:left 1.4s cubic-bezier(.3,.7,.3,1),top 1.4s cubic-bezier(.3,.7,.3,1),transform 1.4s cubic-bezier(.3,.7,.3,1),opacity .8s,filter .8s;
+  -webkit-tap-highlight-color:transparent}
+.actor img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+.actor.gone{opacity:0;pointer-events:none}
+.actor.quick{transition-duration:.7s,.7s,.7s,.5s,.8s}
+.actor:focus-visible{outline:3px solid var(--sun);outline-offset:4px;border-radius:16px}
+#sun{--w:30%;z-index:1}
+#sun img{animation:glow 3s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(255,200,61,.8))}
+#indra{--w:19%;z-index:3}
+#indra img{animation:float 3.2s ease-in-out infinite}
+#hano{--w:24%;z-index:4;filter:drop-shadow(0 0 var(--glow,0px) #FFD84D)}
+#hano .fig{display:block;position:relative;animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+#hano.asleep{filter:brightness(.7) saturate(.8)}
+#hano.asleep .fig{animation:none}
+#hano.hover{--glow:26px}
+#hano.spin .fig{animation:spinfall 1s ease-in-out}
+@keyframes bob{50%{transform:translateY(-3%) scaleY(1.02)}}
+@keyframes float{50%{transform:translateY(-4%)}}
+@keyframes glow{50%{transform:scale(1.05)}}
+@keyframes spinfall{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+#sun.poke img,#indra.poke img{animation:squish .5s ease}
+#hano.poke .fig{animation:squish .5s ease}
+@keyframes squish{0%{transform:scale(1)}30%{transform:scale(1.18,.84)}60%{transform:scale(.92,1.12)}100%{transform:scale(1)}}
+.zzz{position:absolute;right:-4%;top:-6%;font:800 1.5rem var(--font-display);color:#fff;opacity:0}
+#hano.asleep .zzz{animation:zz 2s ease-in-out infinite}
+@keyframes zz{0%{transform:translate(0,10px);opacity:0}30%{opacity:1}100%{transform:translate(14px,-18px);opacity:0}}
+.dizzy{position:absolute;left:18%;top:4%;width:64%;height:14%;opacity:0;pointer-events:none}
+#hano.woozy .dizzy{opacity:1}
+.dizzy i{position:absolute;width:16%;aspect-ratio:1;background:#FFD84D;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:orb 1.4s linear infinite;animation-delay:calc(var(--i)*-.466s)}
+@keyframes orb{0%{left:0;top:40%}25%{left:42%;top:0}50%{left:84%;top:40%}75%{left:42%;top:80%}100%{left:0;top:40%}}
+.mouth{position:absolute;left:62.6%;top:41.6%;width:25%;transform:translate(-50%,-30%) scale(.45,.08);transform-origin:50% 20%;opacity:0;pointer-events:none;transition:transform .55s cubic-bezier(.3,1.7,.5,1),opacity .15s}
+.mouth svg{display:block;width:100%;height:auto;overflow:visible}
+#hano.wide .mouth{opacity:1;transform:translate(-50%,-30%) scale(1.15,1.25)}
+.chin{position:absolute;left:61.8%;top:45%;width:30%;aspect-ratio:1.5;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,244,160,.95) 0,rgba(255,216,77,.5) 45%,rgba(255,216,77,0) 70%);opacity:0;pointer-events:none}
+#hano.woozy .chin{animation:chinp 1s ease-in-out infinite}
+#hano.chinhit .chin{animation:chinhit 1.4s ease-out}
+@keyframes chinhit{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.5)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:.4;transform:translate(-50%,-50%) scale(1)}}
+@keyframes chinp{0%,100%{opacity:.35}50%{opacity:1}}
+
+.hills{position:absolute;left:0;right:0;bottom:0;height:34%;z-index:2;transition:transform 1.2s ease}
+.hills svg{display:block;width:100%;height:100%}
+[data-scene="fly"] .hills,[data-scene="sunvisit"] .hills,[data-scene="indra"] .hills{transform:translateY(105%)}
+[data-scene="wind"] .hills{filter:saturate(.3) brightness(.8)}
+.stage.snapdim .dim{transition:opacity .12s}
+.dim{position:absolute;inset:0;z-index:2;background:#0A0828;opacity:var(--dim,0);transition:opacity 2.6s ease;pointer-events:none}
+
+.leaves{position:absolute;left:0;right:0;top:0;height:24%;z-index:3;opacity:0;transition:opacity 1s;pointer-events:none}
+[data-scene="wind"] .leaves,[data-scene="gifts"] .leaves,[data-scene="blow"] .leaves,[data-scene="end"] .leaves{opacity:1}
+.lf{position:absolute;top:-2%;width:9%;transform-origin:50% 0;animation:sway 1.6s ease-in-out infinite}
+.lf svg{display:block;width:100%;height:auto}
+[data-scene="wind"] .lf{width:11%;pointer-events:auto;cursor:pointer;z-index:9}
+.leaves.pick .lf svg{filter:drop-shadow(0 0 7px rgba(255,216,77,.95));animation:leafpulse 1.1s ease-in-out infinite}
+.leaves.pick .lf.done svg{filter:drop-shadow(0 0 10px #FFD84D) hue-rotate(-70deg) brightness(1.2);animation:none}
+@keyframes leafpulse{50%{transform:scale(1.18)}}
+.lf.tapped{animation:wig .5s ease}
+@keyframes sway{0%,100%{transform:rotate(calc(var(--amp,0)*-1deg))}50%{transform:rotate(calc(var(--amp,0)*1deg))}}
+@keyframes wig{30%{transform:rotate(-5deg)}60%{transform:rotate(4deg)}}
+
+.wind{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--wind,0);transition:opacity .6s}
+.wind path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:60 240;animation:blow 3.2s linear infinite}
+.wind path:nth-child(2){animation-delay:-1.1s}
+.wind path:nth-child(3){animation-delay:-2.1s}
+@keyframes blow{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
+
+.thought{position:absolute;left:5%;top:5%;z-index:6;width:26%;aspect-ratio:1.1;background:#FFF3DD;border-radius:50%;display:flex;align-items:center;justify-content:center;animation:float 2.6s ease-in-out infinite;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.thought::before,.thought::after{content:"";position:absolute;background:#FFF3DD;border-radius:50%}
+.thought::before{width:12%;aspect-ratio:1;right:6%;bottom:-8%}
+.thought::after{width:7%;aspect-ratio:1;right:-2%;bottom:-20%}
+.thought svg{width:62%;height:auto}
+
+.bolt{position:absolute;left:56%;top:0;height:74%;opacity:0;z-index:5;pointer-events:none}
+.stage.hit .bolt{animation:zap 1.6s ease-out both}
+@keyframes zap{0%{opacity:0}8%,24%{opacity:1}16%{opacity:.25}100%{opacity:0}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:5;pointer-events:none}
+.stage.hit .flash{animation:flash 1.6s ease-out both}
+@keyframes flash{0%{opacity:0}8%{opacity:.8}100%{opacity:0}}
+.boom{position:absolute;left:50%;top:34%;z-index:9;transform:translate(-50%,-50%);font:800 clamp(2.6rem,15vw,5.2rem) var(--font-display);color:#fff;text-shadow:0 4px 0 #D9480F,0 0 24px rgba(255,200,61,.9);opacity:0;pointer-events:none}
+.stage.hit .boom{animation:boom 1.5s both}
+@keyframes boom{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.3) rotate(4deg)}80%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}100%{opacity:0}}
+
+.bubble{pointer-events:none;position:absolute;left:3%;top:4%;max-width:60%;background:#FFF3DD;color:#2A1500;border-radius:16px;padding:8px 14px;z-index:7;font-size:1rem;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.bubble.low{top:37%}
+.bubble b{display:block;font:700 .72rem var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#9A4A00}
+.counter{pointer-events:none;position:absolute;right:3%;top:4%;z-index:8;background:rgba(27,22,64,.82);color:var(--sun);font:800 1.5rem var(--font-display);padding:0 16px;border-radius:999px}
+.hint.top{bottom:auto;top:27%}
+.hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:8;max-width:92%;text-align:center;background:rgba(27,22,64,.86);color:var(--sun);font:700 1.15rem var(--font-display);padding:3px 18px;border-radius:999px;animation:hintp 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes hintp{50%{transform:translateX(-50%) scale(1.06)}}
+.stars{position:absolute;inset:0;z-index:9;pointer-events:none}
+.star{pointer-events:auto;position:absolute;width:17%;min-width:60px;aspect-ratio:1;transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;animation:pulse 1.2s ease-in-out infinite}
+.star svg{width:100%;height:100%;filter:drop-shadow(0 0 8px rgba(255,216,77,.9))}
+.star:focus-visible,.spk:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:50%}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.14)}}
+.spk{pointer-events:auto;position:absolute;width:15%;min-width:56px;aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;cursor:pointer;background:radial-gradient(circle,#FFFBD0 0 16%,rgba(255,235,120,.85) 30%,rgba(255,220,80,0) 68%);animation:ffloat 3s ease-in-out infinite}
+@keyframes ffloat{50%{transform:translate(-50%,-64%)}}
+
+.fx{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden}
+.spark{position:absolute;width:16px;height:16px;background:var(--c,#FFD84D);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transform:translate(-50%,-50%);animation:sparkfly .9s ease-out forwards}
+@keyframes sparkfly{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3) rotate(200deg);opacity:0}}
+.popword{position:absolute;transform:translate(-50%,-50%);font:800 1.5rem var(--font-display);color:#fff;text-shadow:0 2px 0 #B24A00,0 0 10px rgba(0,0,0,.35);white-space:nowrap;animation:popup 1.1s ease-out forwards}
+@keyframes popup{0%{transform:translate(-50%,-30%) scale(.5);opacity:0}25%{transform:translate(-50%,-90%) scale(1.2);opacity:1}100%{transform:translate(-50%,-170%) scale(1);opacity:0}}
+.puff{position:absolute;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.7);transform:translate(-50%,-50%);animation:puff .8s ease-out forwards}
+@keyframes puff{to{transform:translate(calc(-50% + 40px),calc(-50% - 14px)) scale(2.2);opacity:0}}
+.confetti{position:absolute;top:-6%;width:9px;height:14px;background:var(--c);animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),115vh) rotate(720deg)}}
+.flyleaf{position:absolute;left:-8%;width:20px;height:12px;background:#2FB5A0;border-radius:0 100% 0 100%;animation:gust linear forwards}
+@keyframes gust{to{transform:translate(120vw,var(--dy)) rotate(900deg)}}
+
+.wipe{position:absolute;inset:0;z-index:11;pointer-events:none;background:var(--wc,#FFC83D);clip-path:circle(0% at 50% 55%)}
+.wipe.in{clip-path:circle(150% at 50% 55%);transition:clip-path .4s ease-in}
+.wipe.out{clip-path:circle(150% at 50% 55%);opacity:0;transition:opacity .4s ease-out}
+
+/* ---------- card ---------- */
+.card{margin-top:14px;background:var(--night-2);border-radius:22px;padding:20px 20px 22px}
+.back{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;min-height:44px;padding:4px 18px 4px 12px;background:transparent;border:2px solid var(--night-3);color:var(--ink);border-radius:999px;font:700 1rem var(--font-body);cursor:pointer}
+.back:hover{background:var(--night-3)}
+.back:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.back svg{width:18px;height:18px}
+.card h1{font:800 clamp(1.8rem,7vw,2.6rem)/1.05 var(--font-display);margin:0 0 4px;text-wrap:balance}
+.card .deva{font:600 1.1rem var(--font-display);color:var(--saffron);margin:0 0 10px}
+.story{font-size:clamp(1.3rem,5vw,1.6rem);line-height:1.5;margin:0;max-width:56ch;font-weight:600}
+.w{border-radius:6px;padding:0 2px;transition:background .15s,color .15s}
+.w.on{background:var(--sun);color:var(--btn-ink)}
+.grown{margin-top:14px;padding-top:10px;border-top:1px dashed var(--night-3);color:var(--muted);font-size:1rem;max-width:60ch}
+.grown summary{cursor:pointer;font:700 .8rem var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--saffron);padding:6px 0}
+.grown summary:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.choices.pics{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.choices:empty{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-align:center;min-height:64px;padding:6px 22px;border:0;border-radius:18px;background:var(--saffron);color:var(--btn-ink);font:800 1.35rem var(--font-display);cursor:pointer;text-decoration:none;transition:transform .15s,background .15s}
+.btn svg{width:34px;height:34px;flex:none}
+.btn.pic{flex-direction:column;gap:2px;min-height:112px;font-size:1.35rem}
+.btn.pic svg{width:54px;height:54px}
+.btn:hover{background:var(--sun);transform:translateY(-2px)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--muted)}
+.btn.alt:hover{background:var(--night-3)}
+.btn.big{font-size:1.7rem;min-height:76px;background:var(--coral);color:#fff}
+.btn.big:hover{background:#FF7A6B}
+.btn:focus-visible,.chip:focus-visible,.gift:focus-visible,.cast:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+.gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.gift{touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:140px;padding:10px;border:0;border-radius:16px;background:var(--night-3);color:var(--ink);font:600 .95rem var(--font-body);cursor:grab;text-align:center;transition:transform .15s}
+.gift:hover{transform:translateY(-2px)}
+.gift svg{width:54px;height:54px}
+.gift.open{background:#FFD98A;color:#2A1500;cursor:default;transform:none;animation:pop .4s ease}
+.gift.open b{font:700 .72rem var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#8A3E00}
+.gift span{line-height:1.25}
+.gift .face{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top;display:grid;place-items:center;font:800 1.3rem var(--font-display);color:#8A3E00}
+.gift img.face{background:#FFF3DD}
+.ghost{position:fixed;z-index:100;pointer-events:none;width:64px;transform:translate(-50%,-50%) rotate(-8deg)}
+.ghost svg{width:100%;height:auto}
+@keyframes pop{40%{transform:scale(1.07)}}
+@media (max-width:560px){.gifts{grid-template-columns:repeat(2,1fr)}}
+
+.endgrid{display:grid;gap:12px;margin-top:18px}
+.panel{background:var(--night-3);border-radius:16px;padding:14px 16px}
+.panel h2{margin:0 0 6px;font:800 1.15rem var(--font-display);color:var(--sun)}
+.panel ul{margin:0;padding-left:1.1em}
+.panel li{margin:4px 0}
+.panel p{margin:0}
+.panel li,.panel p{font-size:1.02rem}
+.casts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cast{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:0;border-radius:14px;background:var(--night-2);color:var(--ink);font:600 .95rem var(--font-body);cursor:pointer}
+.cast img{height:96px;width:auto;max-width:100%;object-fit:contain}
+.cast b{font:800 1rem var(--font-display);color:var(--sun)}
+.cast:active{transform:scale(.97)}
+.foot{margin-top:18px;color:var(--muted);font-size:.85rem;text-align:center}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01s!important}
+}
+</style>
+</head><body>
+
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><a href="/play" style="color:inherit;text-decoration:none">lattutop<span>← all games</span></a></div>
+    <div class="chips">
+      <button class="chip" id="tRead" aria-pressed="false" hidden>Narration</button>
+      <button class="chip" id="tSound" aria-pressed="true">Sound</button>
+    </div>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <div class="stage" id="stage" data-scene="title">
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <div class="leaves" id="leaves"></div>
+
+    <button class="actor" id="sun" aria-label="Tap the Sun"><img src="/play/hanuman-and-the-sun/img/sun.webp" alt="" width="565" height="560"></button>
+
+    <svg class="wind" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-10 30 C30 10 60 50 100 28 S150 20 175 34"/>
+      <path d="M-10 52 C25 38 70 72 110 50 S155 46 175 56"/>
+      <path d="M-10 74 C30 60 60 90 100 70 S150 66 175 78"/>
+    </svg>
+
+    <div class="hills"><svg viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 64 Q30 44 60 60 T120 54 T160 60 V100 H0Z" fill="#1F8F86"/>
+      <path d="M0 80 Q40 66 80 78 T160 74 V100 H0Z" fill="#17695F"/>
+    </svg></div>
+    <div class="dim" id="dim"></div>
+
+    <button class="actor gone" id="indra" aria-label="Tap Indra"><img src="/play/hanuman-and-the-sun/img/indra.webp" alt="" width="344" height="720"></button>
+    <button class="actor" id="hano" aria-label="Tap Hanuman"><span class="fig"><img src="/play/hanuman-and-the-sun/img/hanuman.webp" alt="" width="402" height="720"><span class="mouth" aria-hidden="true"><svg viewBox="0 0 100 90"><ellipse cx="50" cy="44" rx="47" ry="42" fill="#4A0E14" stroke="#B5483F" stroke-width="5"/><ellipse cx="50" cy="30" rx="36" ry="20" fill="#2E070C"/><ellipse cx="50" cy="72" rx="27" ry="15" fill="#E8707A"/><path d="M50 60 V78" stroke="#C85862" stroke-width="2.5" stroke-linecap="round"/><path d="M12 22 L20 44 L28 20Z M72 20 L80 44 L88 22Z" fill="#fff"/><rect x="34" y="10" width="32" height="9" rx="4" fill="#fff"/></svg></span><span class="zzz" aria-hidden="true">z z z</span><span class="dizzy" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span><span class="chin" aria-hidden="true"></span></span></button>
+
+    <svg class="bolt" viewBox="0 0 60 120" aria-hidden="true"><polygon points="36,0 8,64 28,64 18,120 54,46 32,46 46,0" fill="#FFF6B0" stroke="#FFD84D" stroke-width="2"/></svg>
+    <div class="flash"></div>
+    <div class="boom" aria-hidden="true">BOOM!</div>
+
+    <div class="thought" id="thought" hidden aria-hidden="true">
+      <svg viewBox="0 0 80 80"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD24A"/><stop offset=".6" stop-color="#FF9A3C"/><stop offset="1" stop-color="#E5483A"/></linearGradient></defs>
+        <path d="M40 18 C62 14 74 34 68 52 C62 68 42 74 28 66 C12 56 14 28 40 18Z" fill="url(#mg)"/>
+        <path d="M40 18 q-1 -8 5 -12" stroke="#6B3E1B" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M46 8 q16 -6 22 4 q-14 8 -22 -4z" fill="#2FB5A0"/>
+        <ellipse cx="30" cy="38" rx="5" ry="9" fill="#fff" opacity=".35" transform="rotate(25 30 38)"/></svg>
+    </div>
+    <div class="bubble" id="bubble" hidden></div>
+    <div class="counter" id="counter" hidden></div>
+    <div class="hint" id="hint" hidden></div>
+    <div class="stars" id="stars"></div>
+    <div class="fx" id="fx"></div>
+    <div class="wipe" id="wipe"></div>
+  </div>
+
+  <div class="card" id="card" aria-live="polite">
+    <button class="back" id="backBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+    <div id="heading"></div>
+    <p class="story" id="story"></p>
+    <div id="extra"></div>
+    <div class="choices" id="choices"></div>
+    <details class="grown" id="grown" hidden><summary>For grown-ups</summary><span id="grownText"></span></details>
+  </div>
+  <p class="foot">A Hanuman story by lattutop. Best with a grown-up beside you.</p>
+</div>
+
+<script src="/play/games.js"></script>
+<script>
+(function(){
+  var GAME=window.LATTU_GAMES.filter(function(g){ return g.slug==='hanuman-and-the-sun'; })[0];
+  // same event names as shared/shell.js
+  function track(event){
+    var data={game:GAME.slug};
+    if(window.gtag) window.gtag('event',event,data);
+    (window.dataLayer=window.dataLayer||[]).push({event:event,game:GAME.slug});
+  }
+  var $ = function(s){ return document.querySelector(s); };
+  var stage=$('#stage'), hano=$('#hano'), sunEl=$('#sun'), indraEl=$('#indra'), bubble=$('#bubble'), storyEl=$('#story'),
+      grown=$('#grown'), grownText=$('#grownText'), choicesEl=$('#choices'), extra=$('#extra'), counter=$('#counter'),
+      starLayer=$('#stars'), heading=$('#heading'), hint=$('#hint'), thought=$('#thought'), fx=$('#fx'), leaves=$('#leaves'),
+      wipe=$('#wipe'), backBtn=$('#backBtn'), progEl=$('#progress'), tRead=$('#tRead'), tSound=$('#tSound');
+  var hasTTS = ('speechSynthesis' in window);
+  var VOICE = false;  // set to true after adding audio/<page-id>.mp3 recordings next to this file
+  var narrOn=hasTTS, soundOn=true, acted=false, audioCtx=null, choice=null, current='title';
+  var titleSeen={}, trail=[], seqTimers=[], gate=null, tapNext=null, blowState=null, confTimer=null, stormTimer=null, hlTimer=null, hlStart=null, words=[], busy=false, voiceEl=null;
+  var STEPS=13;
+  for(var p=0;p<STEPS;p++){ progEl.appendChild(document.createElement('i')); }
+  var bars=progEl.querySelectorAll('i');
+
+  // hanging leaves
+  var lv='';
+  for(var l=0;l<8;l++){
+    lv+='<div class="lf" style="left:'+(3+l*12.2)+'%;animation-delay:-'+(l*.27).toFixed(2)+'s"><svg viewBox="0 0 40 70"><path d="M20 0 V16" stroke="#17695F" stroke-width="3"/><path d="M20 14 C4 26 4 52 20 68 C36 52 36 26 20 14Z" fill="#2FB5A0"/><path d="M20 18 V60" stroke="#17695F" stroke-width="1.6" opacity=".6"/></svg></div>';
+  }
+  leaves.innerHTML=lv;
+
+  var STAR='<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 62,38 96,38 69,58 79,92 50,72 21,92 31,58 4,38 38,38" fill="#FFD84D" stroke="#FFF3B0" stroke-width="4" stroke-linejoin="round"/></svg>';
+  var GIFT='<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="8" y="24" width="44" height="30" rx="4" fill="#FF5E4D"/><rect x="5" y="17" width="50" height="11" rx="3" fill="#FF8A5C"/><rect x="26" y="17" width="8" height="37" fill="#FFC83D"/><path d="M30 17 C18 2 8 12 20 16 Z M30 17 C42 2 52 12 40 16 Z" fill="#FFC83D"/></svg>';
+  var COLORS=['#FFD84D','#FF5E4D','#2FB5A0','#8FD3FF','#FF9A3C','#FFFFFF'];
+  var ICONS={
+    next:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#2A1500" opacity=".14"/><path d="M18 12 L37 24 L18 36Z" fill="#2A1500"/></svg>',
+    play:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#2A1500" opacity=".14"/><path d="M18 12 L37 24 L18 36Z" fill="#2A1500"/></svg>',
+    ask:'<svg viewBox="0 0 48 48"><path d="M8 10h32a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H22l-9 8v-8H8a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="#2A1500"/><circle cx="16" cy="23" r="2.6" fill="#FF9A3C"/><circle cx="24" cy="23" r="2.6" fill="#FF9A3C"/><circle cx="32" cy="23" r="2.6" fill="#FF9A3C"/></svg>',
+    leap:'<svg viewBox="0 0 48 48"><path d="M24 4 L40 22 H30 V36 H18 V22 H8Z" fill="#2A1500"/><path d="M14 40 q5-6 10 0 t10 0" stroke="#2A1500" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>',
+    smile:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#2A1500"/><circle cx="17" cy="19" r="3" fill="#FFC83D"/><circle cx="31" cy="19" r="3" fill="#FFC83D"/><path d="M13 29 q11 12 22 0" stroke="#FFC83D" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>',
+    bite:'<svg viewBox="0 0 48 48"><path d="M4 18 q20-16 40 0 q-4 22-20 22 T4 18z" fill="#2A1500"/><path d="M10 19 h28" stroke="#FFC83D" stroke-width="3"/><path d="M14 19 v5 M20 19 v5 M26 19 v5 M32 19 v5" stroke="#FFC83D" stroke-width="3" stroke-linecap="round"/><ellipse cx="24" cy="33" rx="7" ry="4" fill="#FF5E4D"/></svg>',
+    zap:'<svg viewBox="0 0 48 48"><polygon points="28,2 10,28 22,28 18,46 38,18 25,18 32,2" fill="#2A1500"/></svg>',
+    again:'<svg viewBox="0 0 48 48"><path d="M24 8a16 16 0 1 0 15 11" stroke="#2A1500" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 6 L40 20 L26 18Z" fill="#2A1500"/></svg>'
+  };
+
+  var scenes = {
+    title:{ bg:'title', step:-1, h:{x:44,y:60,s:1,r:0}, sun:{x:80,y:28,s:.8}, indra:null, dim:0, hint:'Tap Hanuman and the Sun!',
+      head:'<h1>Hanuman and the Sun</h1>',
+      text:'Come and play with Hanuman! Tap the friends to say hello.',
+      grown:'Turn on Narration and let your child do the tapping. Everything on the screen can be tapped. The story takes about five minutes.',
+      choices:[{label:'Play', icon:'play', go:'wake', sfx:'chime'}] },
+    wake:{ bg:'wake', step:0, h:{x:32,y:60,s:1,r:0}, sun:null, dim:0,
+      text:'Little Hanuman woke up. His tummy went grumble, grumble!',
+      grown:'Count the taps out loud together: one, two, three.',
+      gate:{target:'hano', need:3, words:['Grumble!','Rumble!','Gurgle!']}, hint:'Tap his tummy 3 times!',
+      choices:[{label:'Next', icon:'next', go:'mango'}] },
+    mango:{ bg:'mango', step:1, h:{x:32,y:60,s:1,r:0}, sun:{x:78,y:26,s:.55}, thought:true, dim:0,
+      text:'He saw a big glowing ball in the sky. “A yummy mango!” he said.',
+      grown:'Ask: what do you think the glowing ball really is?',
+      choices:[{label:'Ask Mommy', icon:'ask', go:'ask'},{label:'Leap!', icon:'leap', go:'fly', sfx:'whoosh'}] },
+    ask:{ bg:'ask', step:1, h:{x:32,y:60,s:1,r:0}, sun:{x:78,y:26,s:.55}, thought:true, dim:0,
+      say:{who:'Mother Anjana', text:'That is the Sun, my dear.'},
+      text:'Mommy said, “That is the Sun, my dear.” But Hanuman wanted to try anyway!',
+      grown:'Have you ever wanted to try something even when a grown-up said no? What happened?',
+      choices:[{label:'Leap!', icon:'leap', go:'fly', sfx:'whoosh'}] },
+    fly:{ bg:'fly', step:2, h:{x:50,y:72,s:.8,r:-8}, sun:{x:74,y:20,s:.5}, wind:.5, dim:0, game:'fly',
+      text:'Whoosh! The wind lifted him up. Tap the stars to fly higher!',
+      grown:'Count each star out loud as you tap it. Can you reach six?' },
+    arrive:{ bg:'sunvisit', step:3, h:{x:26,y:56,s:.75,r:0}, sun:{x:68,y:42,s:1.5}, dim:0,
+      text:'Hanuman reached the Sun! It was so hot! Tap the Sun to cool it down.',
+      grown:'Should we say hello first, or grab our food? What do we do at home?',
+      gate:{target:'sun', need:2, words:['Cool rays!','Ahh, cosy!']}, hint:'Tap the Sun!',
+      choices:[{label:'Say hi', icon:'smile', go:'hello', pick:'hello'},{label:'Eat the Sun', icon:'bite', go:'bite', pick:'bite'}] },
+    hello:{ bg:'sunvisit', step:4, h:{x:26,y:56,s:.75,r:0}, sun:{x:68,y:42,s:1.5}, dim:0,
+      say:{who:'The Sun', text:'I am the Sun!'},
+      text:'“Hello, Sun!” said Hanuman. “Hello, little one! I am the Sun, not a mango!” said the Sun with a smile.',
+      grown:'Why is saying hello first a kind thing to do? Hanuman is still very hungry. What do you think he will do?',
+      choices:[{label:'Next', icon:'next', go:'bite'}] },
+    bite:{ bg:'sunvisit', step:4, h:{x:30,y:56,s:1.25,r:0}, sun:{x:72,y:36,s:1.3}, dim:0,
+      text:'Hanuman tried to eat the Sun! He opened his mouth wide. Gulp! The light went out!',
+      grown:'What could Hanuman have done before taking a bite? How do you think the world felt when the Sun went out?',
+      cues:[
+        {w:'wide', fn:function(){ hano.classList.add('wide'); sfx('open'); popWord(hano,'Aaaah!'); }},
+        {w:'gulp', fn:function(){
+          var m=mouthCenter(); sunEl.classList.add('quick'); sfx('whoosh'); setActor(sunEl,{x:m.x,y:m.y,s:.14,o:0});
+          later(function(){ hano.classList.remove('wide'); sfx('gulp'); popWord(hano,'Gulp!'); },650);
+        }},
+        {w:'went', fn:function(){ blackout(true); }},
+        {w:'out', fn:function(){ later(function(){ showChoices(scenes.bite); },900); }}
+      ],
+      choices:[{label:'Next', icon:'next', go:'dark'}] },
+    dark:{ bg:'dark', step:5, h:{x:28,y:52,s:.8,r:0}, sun:null, dim:.8, wipe:'#0A0828', game:'dark',
+      text:'Oh no! The whole world went dark. Tap the sparkles to bring the light back!',
+      choices:[{label:'Next', icon:'next', go:'indra'}],
+      grown:'Ask: how does it feel when it is very dark? What helps us feel safe?' },
+    indra:{ bg:'indra', step:6, h:{x:28,y:46,s:.8,r:0}, sun:null, indra:{x:72,y:46,s:1.15}, dim:.45,
+      say:{who:'Indra, king of the gods', text:'We need the light back!'},
+      text:'Indra, the king of the gods, wanted the light back. Tap Indra to send his thunderbolt!',
+      grown:'Indra is not being mean. He wants the light back for everyone. How do you think he feels?',
+      tapNext:'indra', hint:'Tap Indra!',
+      choices:[{label:'Zap!', icon:'zap', go:'fall', sfx:'zap'}] },
+    fall:{ bg:'fall', step:7, h:{x:28,y:46,s:.8,r:0}, sun:{x:54,y:16,s:.45,o:0}, indra:{x:80,y:42,s:1}, dim:.45, wipe:'#FFFFFF',
+      text:'Boom! The bolt bonked Hanuman’s chin and he spun! “Hanu” means chin, so he was named Hanuman.',
+      grown:'Can you say his name slowly? Ha-nu-man. Do you know the story behind your own name?',
+      cues:[
+        {w:'boom', fn:function(){
+          stage.classList.add('hit'); sfx('boom');
+          stage.classList.add('snapdim'); setDim(0); setTimeout(function(){ stage.classList.remove('snapdim'); },300);
+          setActor(sunEl,{x:54,y:16,s:.45,o:1});
+        }},
+        {w:'chin', fn:function(){
+          hano.classList.add('chinhit'); sfx('chime'); sfx('star');
+          var c=centerOf(hano.querySelector('.chin')); burst(c.x,c.y,14);
+          later(function(){ burst(c.x,c.y,8); },250);
+          later(function(){ hano.classList.remove('chinhit'); },1500);
+        }},
+        {w:'spun', fn:function(){
+          hano.classList.add('spin','woozy'); sfx('giggle');
+          setActor(hano,{x:46,y:72,s:.95,r:90});
+          later(function(){ hano.classList.remove('spin','woozy'); hano.classList.add('asleep'); },1200);
+        }},
+        {w:'means', fn:function(){ bubble.innerHTML='<b>His new name!</b>“Hanu” means chin.'; bubble.hidden=false; sfx('chime'); }},
+        {w:'named', fn:function(){ later(function(){ showChoices(scenes.fall); },900); }}
+      ],
+      choices:[{label:'Next', icon:'next', go:'wind'}] },
+    wind:{ bg:'wind', step:8, h:{x:50,y:72,s:1,r:90}, sun:null, asleep:true, dim:.3, wipe:'#46557A',
+      say:{who:'Vayu, the wind', text:'No wind until my son is safe.', low:true},
+      text:'Vayu, the wind, was sad. He took all the wind away. Tap the leaves. Do they move?',
+      grown:'Freeze like a still world for five seconds. Can you stay perfectly quiet?',
+      gate:{target:'leaf', need:3, words:['Still...','Not moving...','No wind!']}, hint:'Tap the leaves! 0 / 3', hintTop:true,
+      choices:[{label:'Next', icon:'next', go:'gifts', sfx:'chime'}] },
+    gifts:{ bg:'gifts', step:9, h:{x:50,y:62,s:1,r:0}, sun:{x:84,y:24,s:.5}, indra:{x:15,y:58,s:.85}, dim:0, wipe:'#FFB347', game:'gifts',
+      text:'The gods said sorry and brought gifts. Drag each gift to Hanuman!',
+      grown:'Which gift would you pick for yourself?' },
+    blow:{ bg:'blow', step:10, h:{x:50,y:62,s:1,r:0}, sun:null, indra:null, dim:0, game:'blow',
+      text:'Vayu smiled. “Help me bring the wind back!” Swipe to blow!',
+      grown:'Take a big breath and blow like the wind too!' },
+    wakeup:{ bg:'end', step:11, h:{x:50,y:62,s:1.15,r:0}, sun:null, indra:null, wind:.9, amp:22, dim:0, storm:true, wipe:'#FFD98A',
+      text:'Whoosh! The wind came back. Hanuman woke up, strong and happy!',
+      grown:'Notice how the leaves are dancing again.',
+      choices:[{label:'Next', icon:'next', go:'end'}] },
+    end:{ bg:'end', step:12, h:{x:50,y:62,s:1.15,r:0}, sun:{x:82,y:24,s:.6}, indra:{x:16,y:58,s:.9}, wind:.9, amp:22, dim:0, game:'end',
+      text:'Hanuman never forgot the day he tried to eat the Sun! Can you say, “Jai Hanuman!”?' }
+  };
+
+  var GIFTS=[
+    {who:'Brahma, the Creator', text:'No weapon will ever be able to hurt you.', letter:'B'},
+    {who:'Indra, king of the gods', text:'Your body will be as strong as thunder.', img:'/play/hanuman-and-the-sun/img/indra.webp', actor:'indra'},
+    {who:'Surya, the Sun', text:'I will teach you everything I know.', img:'/play/hanuman-and-the-sun/img/sun.webp', actor:'sun'},
+    {who:'Vayu, the wind', text:'You will fly as fast as the wind.', letter:'V'}
+  ];
+  var REACT={ hano:['Hee hee!','Wheee!','Yay!','Tickles!'], sun:['Hello!','Shine shine!','Hee hee!','Warm hugs!'], indra:['Whoa!','Hello, little one!','Zap zap!','Hee hee!'] };
+
+  // ---- sound effects ----
+  function ctxReady(){
+    try{ audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }catch(e){ return null; }
+  }
+  function tone(f,d,type,vol,to,delay){
+    var a=ctxReady(); if(!a) return;
+    var t=a.currentTime+(delay||0), o=a.createOscillator(), g=a.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+    if(to) o.frequency.exponentialRampToValueAtTime(to,t+d);
+    g.gain.setValueAtTime(vol||.13,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d+.02);
+  }
+  function noise(d,f0,f1,vol){
+    var a=ctxReady(); if(!a) return;
+    var n=Math.floor(a.sampleRate*d), buf=a.createBuffer(1,n,a.sampleRate), data=buf.getChannelData(0);
+    for(var i=0;i<n;i++) data[i]=Math.random()*2-1;
+    var s=a.createBufferSource(); s.buffer=buf;
+    var bp=a.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=1.2; bp.frequency.setValueAtTime(f0,a.currentTime); bp.frequency.exponentialRampToValueAtTime(f1,a.currentTime+d);
+    var g=a.createGain(); g.gain.setValueAtTime(.0001,a.currentTime); g.gain.linearRampToValueAtTime(vol||.25,a.currentTime+d*.4); g.gain.linearRampToValueAtTime(.0001,a.currentTime+d);
+    s.connect(bp); bp.connect(g); g.connect(a.destination); s.start();
+  }
+  function sfx(name){
+    if(!soundOn) return;
+    if(name==='giggle'){ [700,880,780,990].forEach(function(f,i){ tone(f,.09,'triangle',.12,null,i*.09); }); }
+    else if(name==='chime'){ tone(660,.25,'sine',.12); tone(990,.35,'sine',.1,null,.1); }
+    else if(name==='star'){ tone(520+Math.random()*500,.18,'triangle',.13); }
+    else if(name==='zap'){ tone(1400,.35,'sawtooth',.1,60); noise(.3,3000,300,.2); }
+    else if(name==='boom'){ tone(110,.5,'sine',.3,35); noise(.4,2500,200,.25); }
+    else if(name==='whoosh'){ noise(.7,300,2200,.28); }
+    else if(name==='tada'){ [523,659,784,1047].forEach(function(f,i){ tone(f,.3,'triangle',.12,null,i*.11); }); }
+    else if(name==='gift'){ tone(587,.15,'triangle',.12); tone(880,.25,'triangle',.12,null,.1); }
+    else if(name==='drum'){ tone(90,.2,'sine',.25,50); }
+    else if(name==='out'){ tone(520,.55,'sine',.22,45); noise(.25,2000,200,.15); }
+    else if(name==='open'){ tone(200,.5,'triangle',.14,520); }
+    else if(name==='gulp'){ tone(300,.12,'sine',.25,90); tone(220,.14,'sine',.25,70,.14); }
+    else { tone(600,.12,'sine',.12); }
+  }
+
+  // ---- narration: recorded voice when available, phone voice otherwise, with word highlight ----
+  function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  var narrToken=0, cues=[];
+  function fireCues(i){
+    for(var k=0;k<cues.length;k++){
+      var c=cues[k];
+      if(!c.done && i>=c.i){ c.done=true; try{ c.fn(); }catch(e){} }
+    }
+  }
+  function markWord(i){
+    var ws=storyEl.querySelectorAll('.w');
+    for(var k=0;k<ws.length;k++) ws[k].classList.toggle('on',k===i);
+    if(i>=0) fireCues(i);
+  }
+  function stopNarration(){
+    narrToken++;
+    try{ if(hasTTS) speechSynthesis.cancel(); }catch(e){}
+    if(voiceEl){ try{ voiceEl.pause(); }catch(e){} voiceEl=null; }
+    clearInterval(hlTimer); clearTimeout(hlStart); markWord(-1);
+  }
+  function narrate(text,highlight,id){
+    stopNarration();
+    if(!narrOn || !acted) return;
+    var tok=narrToken;
+    if(VOICE && id){
+      var a=new Audio('/play/hanuman-and-the-sun/audio/'+id+'.mp3'); voiceEl=a;
+      a.addEventListener('timeupdate',function(){ if(tok===narrToken && a.duration&&highlight) markWord(Math.min(words.length-1,Math.floor(a.currentTime/a.duration*words.length))); });
+      a.addEventListener('ended',function(){ if(tok!==narrToken) return; markWord(-1); if(highlight) fireCues(1e9); });
+      a.addEventListener('error',function(){ if(tok!==narrToken) return; voiceEl=null; tts(text,highlight,tok); });
+      var pr=a.play(); if(pr&&pr.catch) pr.catch(function(){ if(tok!==narrToken) return; voiceEl=null; tts(text,highlight,tok); });
+      return;
+    }
+    tts(text,highlight,tok);
+  }
+  function tts(text,highlight,tok){
+    if(!hasTTS) return;
+    var got=false;
+    try{
+      var u=new SpeechSynthesisUtterance(ttsFix(text)); u.rate=.85; u.pitch=1.1; u.lang='en-IN';
+      var offs=[],pos=0;
+      if(highlight){ words.forEach(function(w){ offs.push(pos); pos+=ttsFix(w).length+1; }); }
+      u.onboundary=function(e){
+        if(tok!==narrToken || !highlight || e.name==='sentence') return;
+        got=true; var idx=0;
+        for(var k=0;k<offs.length;k++){ if(offs[k]<=e.charIndex) idx=k; }
+        markWord(idx);
+      };
+      u.onstart=function(){
+        if(tok!==narrToken || !highlight) return;
+        var t0=Date.now();
+        hlStart=setTimeout(function(){
+          if(got || tok!==narrToken) return;
+          var i=Math.floor((Date.now()-t0)/420);
+          hlTimer=setInterval(function(){ if(tok!==narrToken){ clearInterval(hlTimer); return; } markWord(i++); if(i>words.length) clearInterval(hlTimer); },420);
+        },700);
+      };
+      u.onend=function(){
+        if(tok!==narrToken) return;
+        clearInterval(hlTimer); markWord(-1); if(highlight) fireCues(1e9);
+      };
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  if(hasTTS){ tRead.hidden=false; tRead.setAttribute('aria-pressed','true'); }
+  tRead.addEventListener('click',function(){
+    narrOn=!narrOn; tRead.setAttribute('aria-pressed',narrOn);
+    if(narrOn) narrate(words.join(' '),true,current); else stopNarration();
+  });
+  tSound.addEventListener('click',function(){ soundOn=!soundOn; tSound.setAttribute('aria-pressed',soundOn); sfx('chime'); });
+  document.addEventListener('pointerdown',function(){ acted=true; ctxReady(); },true);
+  document.addEventListener('keydown',function(){ acted=true; },true);
+
+  // ---- visual effects ----
+  function burst(xp,yp,n){
+    for(var i=0;i<n;i++){
+      var s=document.createElement('div'); s.className='spark';
+      var a=Math.random()*Math.PI*2, d=40+Math.random()*70;
+      s.style.left=xp+'%'; s.style.top=yp+'%';
+      s.style.setProperty('--dx',Math.cos(a)*d+'px'); s.style.setProperty('--dy',Math.sin(a)*d+'px');
+      s.style.setProperty('--c',COLORS[i%COLORS.length]);
+      fx.appendChild(s); setTimeout(function(el){ el.remove(); },950,s);
+    }
+  }
+  function centerOf(el){
+    var r=el.getBoundingClientRect(), sr=stage.getBoundingClientRect();
+    return {x:(r.left+r.width/2-sr.left)/sr.width*100, y:(r.top+r.height/2-sr.top)/sr.height*100, top:(r.top-sr.top)/sr.height*100};
+  }
+  function popWord(el,text){
+    var c=centerOf(el), w=document.createElement('div'); w.className='popword'; w.textContent=text;
+    w.style.left=Math.min(86,Math.max(14,c.x))+'%'; w.style.top=Math.max(20,c.top+14)+'%';
+    fx.appendChild(w); setTimeout(function(){ w.remove(); },1150);
+  }
+  function startConfetti(){
+    clearInterval(confTimer);
+    confTimer=setInterval(function(){
+      var c=document.createElement('div'); c.className='confetti';
+      c.style.left=Math.random()*100+'%'; c.style.setProperty('--c',COLORS[Math.floor(Math.random()*COLORS.length)]);
+      c.style.setProperty('--dx',(Math.random()*80-40)+'px');
+      c.style.animationDuration=(2.6+Math.random()*2)+'s';
+      fx.appendChild(c); setTimeout(function(){ c.remove(); },5000);
+    },160);
+  }
+  function gust(){
+    var l=document.createElement('div'); l.className='flyleaf';
+    l.style.top=(12+Math.random()*60)+'%'; l.style.setProperty('--dy',(Math.random()*80-40)+'px');
+    l.style.animationDuration=(1.8+Math.random()*1.4)+'s';
+    fx.appendChild(l); setTimeout(function(){ l.remove(); },3400);
+  }
+
+  function later(fn,ms){ seqTimers.push(setTimeout(fn,ms)); }
+  function ttsFix(t){
+    return t.replace(/\bwind\b/gi,function(m){ return m.charAt(0)==='W'?'Winned':'winned'; })
+            .replace(/\bMommy\b/g,'Mummy')
+            .replace(/\bSun\./g,'Sun!');
+  }
+  function blackout(keep){
+    stage.classList.add('snapdim'); setDim(.9); sfx('out');
+    if(keep!==true) setActor(sunEl,{x:68,y:36,s:1.2,o:.12});
+    setTimeout(function(){ stage.classList.remove('snapdim'); },300);
+  }
+  function mouthCenter(){
+    var m=hano.querySelector('.mouth'), r=m.getBoundingClientRect(), sr=stage.getBoundingClientRect();
+    return {x:(r.left+r.width/2-sr.left)/sr.width*100, y:(r.top+r.height*.4-sr.top)/sr.height*100};
+  }
+
+  // ---- actors ----
+  function setActor(el,p){
+    if(!p){ el.classList.add('gone'); return; }
+    el.classList.remove('gone');
+    el.style.setProperty('--x',p.x+'%'); el.style.setProperty('--y',p.y+'%');
+    el.style.setProperty('--s',p.s); el.style.setProperty('--r',(p.r||0)+'deg');
+    el.style.setProperty('--o',p.o===undefined?1:p.o);
+  }
+  function setWind(v){ stage.style.setProperty('--wind',v); }
+  function setAmp(v){ leaves.style.setProperty('--amp',v); }
+  function setDim(v){ stage.style.setProperty('--dim',v); }
+  function reaction(el,word){
+    el.classList.remove('poke'); void el.offsetWidth; el.classList.add('poke');
+    setTimeout(function(){ el.classList.remove('poke'); },520);
+    sfx(el.id==='hano'?'giggle':el.id==='sun'?'chime':'gift');
+    popWord(el,word);
+    var c=centerOf(el); burst(c.x,c.y,7);
+  }
+  function gateTap(el,pos){
+    gate.n++;
+    if(gate.target==='leaf'){ hint.textContent='Tap the leaves! '+gate.n+' / '+gate.need; }
+    else { counter.hidden=false; counter.textContent=gate.n+' / '+gate.need; }
+    var word=gate.words[(gate.n-1)%gate.words.length];
+    if(el) reaction(el,word);
+    else {
+      sfx('drum'); burst(pos.x,pos.y,6);
+      var w=document.createElement('div'); w.className='popword'; w.textContent=word;
+      w.style.left=pos.x+'%'; w.style.top=pos.y+'%'; fx.appendChild(w); setTimeout(function(){ w.remove(); },1150);
+    }
+    if(gate.n>=gate.need){
+      gate.done=true; hint.hidden=true;
+      setTimeout(function(){ sfx('tada'); counter.hidden=true; showChoices(scenes[current]); },550);
+    }
+  }
+  function actorTap(el){
+    if(busy) return;
+    var id=el.id, list=REACT[id];
+    if(current==='title'){
+      var nm=(id==='hano')?'Hanuman':'the Sun';
+      reaction(el,'Hello!');
+      bubble.innerHTML='<b>'+(id==='hano'?'Hanuman':'The Sun')+'</b>Hello! I am '+nm+'!'; bubble.hidden=false; bubble.classList.remove('low');
+      titleSeen[id]=true;
+      hint.hidden=false;
+      hint.textContent=(titleSeen.hano&&titleSeen.sun)?'Great! Now press Play!':('Now tap '+(id==='hano'?'the Sun':'Hanuman')+'!');
+      narrate('Hello! I am '+nm+'!',false);
+      return;
+    }
+    if(gate && !gate.done && gate.target===id){ gateTap(el); return; }
+    if(tapNext===id){ tapNext=null; hint.hidden=true; sfx('zap'); go('fall'); return; }
+    reaction(el,list[Math.floor(Math.random()*list.length)]);
+  }
+  [hano,sunEl,indraEl].forEach(function(el){ el.addEventListener('click',function(){ actorTap(el); }); });
+  leaves.addEventListener('click',function(e){
+    var lf=e.target.closest&&e.target.closest('.lf');
+    if(!lf||busy||!gate||gate.done||gate.target!=='leaf') return;
+    lf.classList.remove('tapped'); void lf.offsetWidth; lf.classList.add('tapped','done');
+    var r=lf.getBoundingClientRect(), sr=stage.getBoundingClientRect();
+    gateTap(null,{x:(r.left+r.width/2-sr.left)/sr.width*100, y:(r.bottom-sr.top)/sr.height*100+4});
+  });
+
+  // ---- page renderer with iris wipe ----
+  function iconBtn(c){
+    var b=document.createElement('button'); b.className='btn'+(c.icon&&c.icon!=='next'&&c.icon!=='play'?' pic':'');
+    b.innerHTML=(c.icon?ICONS[c.icon]:'')+'<span>'+esc(c.label)+'</span>';
+    b.addEventListener('click',function(){ if(busy) return; if(c.pick) choice=c.pick; sfx(c.sfx||'chime'); go(c.go); });
+    return b;
+  }
+  function btn(label,cls,fn){ var b=document.createElement('button'); b.className='btn'+(cls?' '+cls:''); b.textContent=label; b.addEventListener('click',fn); return b; }
+  function showChoices(s){
+    choicesEl.innerHTML='';
+    var cs=s.choices||[];
+    choicesEl.classList.toggle('pics',cs.some(function(c){ return c.icon&&c.icon!=='next'&&c.icon!=='play'; }));
+    cs.forEach(function(c){ choicesEl.appendChild(iconBtn(c)); });
+  }
+  function clearGame(){ choicesEl.classList.remove('pics'); starLayer.innerHTML=''; counter.hidden=true; hint.hidden=true; extra.innerHTML=''; choicesEl.innerHTML=''; }
+
+  function go(id,opts){
+    if(busy) return;
+    opts=opts||{};
+    if(opts.back){ /* keep trail as is */ }
+    else if(id==='title'){ trail=[]; }
+    else { trail.push(current); if(trail.length>40) trail.shift(); }
+    busy=true;
+    wipe.style.setProperty('--wc',scenes[id].wipe||'#FFC83D');
+    wipe.className='wipe in';
+    setTimeout(function(){
+      render(id);
+      wipe.className='wipe out';
+      setTimeout(function(){ wipe.className='wipe'; busy=false; },420);
+    },420);
+  }
+
+  function goBack(){ if(busy||!trail.length) return; sfx('chime'); go(trail.pop(),{back:true}); }
+  backBtn.addEventListener('click',goBack);
+
+  function render(id){
+    stopNarration(); clearInterval(confTimer); clearInterval(stormTimer);
+    seqTimers.forEach(clearTimeout); seqTimers=[];
+    cues=[]; titleSeen={}; stage.classList.remove('snapdim','hit'); sunEl.classList.remove('quick'); hano.classList.remove('wide','woozy','spin','chinhit'); counter.hidden=true;
+    leaves.classList.remove('pick'); leaves.querySelectorAll('.lf').forEach(function(l){ l.classList.remove('done','tapped'); });
+    hint.classList.remove('top'); bubble.classList.remove('low');
+    stage.style.touchAction=''; blowState=null; gate=null; tapNext=null; fx.innerHTML='';
+    hano.classList.remove('hover');
+    var s=scenes[id]; current=id;
+    backBtn.hidden=(id==='title'||!trail.length);
+    stage.dataset.scene=s.bg;
+    setActor(hano,s.h); setActor(sunEl,s.sun); setActor(indraEl,s.indra);
+    hano.classList.toggle('asleep',!!s.asleep);
+    hano.style.setProperty('--glow','0px');
+    setDim(s.dim||0);
+    thought.hidden=!s.thought;
+    if(s.say){ bubble.innerHTML='<b>'+esc(s.say.who)+'</b>'+esc(s.say.text); bubble.hidden=false; bubble.classList.toggle('low',!!s.say.low); } else { bubble.hidden=true; }
+    heading.innerHTML=s.head||'';
+    words=s.text.split(' ');
+    storyEl.innerHTML=words.map(function(w){ return '<span class="w">'+esc(w)+'</span>'; }).join(' ');
+    if(s.grown){ grownText.textContent=s.grown; grown.hidden=false; grown.open=false; } else { grown.hidden=true; }
+    bars.forEach(function(b,i){ b.classList.toggle('on', i<=s.step); });
+    clearGame(); setWind(s.wind||0); setAmp(s.amp||0);
+    if(s.hint){ hint.textContent=s.hint; hint.hidden=false; hint.classList.toggle('top',!!s.hintTop); }
+    if(s.gate&&s.gate.target==='leaf') leaves.classList.add('pick');
+    if(s.cues){
+      var norm=function(w){ return w.replace(/[^A-Za-z]/g,'').toLowerCase(); };
+      cues=s.cues.map(function(c){
+        var idx=0; for(var k=0;k<words.length;k++){ if(norm(words[k])===c.w){ idx=k; break; } }
+        return {i:idx,fn:c.fn,done:false};
+      });
+      var live=narrOn&&acted&&(hasTTS||VOICE);
+      if(!live){ cues.forEach(function(c){ later(function(){ fireCues(c.i); },c.i*420+500); }); }
+      later(function(){ fireCues(1e9); },words.length*560+3000);
+    }
+    if(s.storm){ var n=0; stormTimer=setInterval(function(){ gust(); if(++n>22) clearInterval(stormTimer); },180); sfx('whoosh'); burst(50,45,14); }
+    if(s.game==='fly') startFly();
+    else if(s.game==='dark') startDark();
+    else if(s.game==='gifts') startGifts();
+    else if(s.game==='blow') startBlow();
+    else if(s.game==='end') showEnd();
+    else if(s.gate){ gate={target:s.gate.target,need:s.gate.need,words:s.gate.words,n:0,done:false}; }
+    else if(s.tapNext){ tapNext=s.tapNext; showChoices(s); }
+    else if(!s.cues) showChoices(s);
+    narrate(words.join(' '),true,id);
+  }
+
+  // ---- star flight (counting) ----
+  function startFly(){
+    var n=0, need=6;
+    counter.hidden=false; counter.textContent='0 / '+need;
+    function spawn(){
+      var b=document.createElement('button');
+      b.className='star'; b.setAttribute('aria-label','Tap the star'); b.innerHTML=STAR;
+      var x=14+Math.random()*72, y=20+Math.random()*46;
+      b.style.left=x+'%'; b.style.top=y+'%';
+      b.addEventListener('click',function(){
+        b.remove(); n++; sfx('star'); burst(x,y,8);
+        counter.textContent=n+' / '+need;
+        var w=document.createElement('div'); w.className='popword'; w.textContent=String(n);
+        w.style.left=x+'%'; w.style.top=y+'%'; w.style.fontSize='3rem'; fx.appendChild(w); setTimeout(function(){ w.remove(); },1150);
+        if(narrOn&&acted&&hasTTS&&!VOICE){ try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(String(n)); u.rate=.9; u.pitch=1.2; speechSynthesis.speak(u); }catch(e){} }
+        setActor(hano,{x:50,y:72-(n/need)*34,s:.8-(n/need)*.12,r:-8});
+        setActor(sunEl,{x:74-(n/need)*10,y:20+(n/need)*12,s:.5+(n/need)*.7});
+        if(n>=need){ sfx('whoosh'); setTimeout(function(){ go('arrive'); },900); }
+        else spawn();
+      });
+      starLayer.appendChild(b);
+    }
+    spawn();
+  }
+
+  // ---- bring the light back ----
+  function startDark(){
+    var n=0, need=5, dim=.8;
+    counter.hidden=false; counter.textContent='0 / '+need;
+    for(var i=0;i<need;i++){
+      (function(i){
+        var b=document.createElement('button'); b.className='spk'; b.setAttribute('aria-label','Tap the sparkle');
+        var x=12+((i*19+7)%76), y=22+((i*23+11)%44);
+        b.style.left=x+'%'; b.style.top=y+'%'; b.style.animationDelay=(-i*.6)+'s';
+        b.addEventListener('click',function(){
+          b.remove(); n++; sfx('star'); burst(x,y,9);
+          counter.textContent=n+' / '+need;
+          dim=Math.max(.35,.8-n*.09); setDim(dim);
+          if(n>=need){ sfx('tada'); hint.hidden=true; setTimeout(function(){ counter.hidden=true; showChoices(scenes.dark); },500); }
+        });
+        starLayer.appendChild(b);
+      })(i);
+    }
+    hint.textContent='Tap the sparkles!'; hint.hidden=false;
+  }
+
+  // ---- gifts: drag each one to Hanuman (tap works too) ----
+  function startGifts(){
+    var wrap=document.createElement('div'); wrap.className='gifts'; var opened=0;
+    hint.textContent='Drag the gifts to Hanuman!'; hint.hidden=false;
+    GIFTS.forEach(function(g){
+      var b=document.createElement('button'); b.className='gift'; b.setAttribute('aria-label','Gift from '+g.who);
+      b.innerHTML=GIFT+'<span>Drag me!</span>';
+      var st=null, ghost=null;
+      function over(e){ var r=hano.getBoundingClientRect(); return e.clientX>=r.left-24&&e.clientX<=r.right+24&&e.clientY>=r.top-24&&e.clientY<=r.bottom+24; }
+      function cleanup(){ if(ghost){ ghost.remove(); ghost=null; } st=null; b.style.opacity=''; hano.classList.remove('hover'); }
+      function openGift(){
+        if(b.classList.contains('open')) return;
+        b.classList.add('open');
+        var face=g.img?'<img class="face" src="'+g.img+'" alt="">':'<div class="face">'+g.letter+'</div>';
+        b.innerHTML=face+'<b>'+esc(g.who)+'</b><span>'+esc(g.text)+'</span>';
+        opened++; sfx('gift');
+        hano.style.setProperty('--glow',(opened*9)+'px');
+        setActor(hano,{x:50,y:62,s:1+opened*.04,r:0});
+        burst(50,50,10);
+        if(g.actor){ reaction(g.actor==='indra'?indraEl:sunEl, g.actor==='indra'?'For you!':'My gift!'); }
+        else popWord(hano,'Thank you!');
+        narrate(g.who+' says: '+g.text,false);
+        if(opened===GIFTS.length){
+          hint.hidden=true;
+          choicesEl.appendChild(iconBtn({label:'Next',icon:'next',go:'blow'}));
+        }
+      }
+      b.addEventListener('pointerdown',function(e){
+        if(b.classList.contains('open')) return;
+        st={x:e.clientX,y:e.clientY,moved:false};
+        try{ b.setPointerCapture(e.pointerId); }catch(_){}
+      });
+      b.addEventListener('pointermove',function(e){
+        if(!st) return;
+        if(!st.moved && Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){
+          st.moved=true; ghost=document.createElement('div'); ghost.className='ghost'; ghost.innerHTML=GIFT;
+          document.body.appendChild(ghost); b.style.opacity='.35';
+        }
+        if(st.moved){ ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px'; hano.classList.toggle('hover',over(e)); }
+      });
+      b.addEventListener('pointerup',function(e){
+        if(!st) return;
+        var moved=st.moved, ok=over(e); cleanup();
+        if(!moved||ok) openGift();
+      });
+      b.addEventListener('pointercancel',cleanup);
+      b.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openGift(); } });
+      wrap.appendChild(b);
+    });
+    extra.appendChild(wrap);
+  }
+
+  // ---- swipe to blow the wind back ----
+  function startBlow(){
+    var need=Math.max(1000,stage.clientWidth*3.2);
+    blowState={meter:0,last:null,need:need,acc:0,done:false};
+    counter.hidden=false; counter.textContent='Wind 0%';
+    hint.textContent='Swipe across the screen!'; hint.hidden=false;
+    stage.style.touchAction='none';
+    choicesEl.appendChild(btn('Blow!','alt',function(){ addWind(blowState?blowState.need*.14:0); sfx('whoosh'); }));
+  }
+  function addWind(d){
+    var b=blowState; if(!b||b.done) return;
+    b.meter=Math.min(b.need,b.meter+d);
+    var f=b.meter/b.need;
+    counter.textContent='Wind '+Math.round(f*100)+'%';
+    setWind(.15+f*.85); setAmp(f*22);
+    if(Math.random()<.35) gust();
+    if(f>=1){
+      b.done=true; hint.hidden=true; sfx('tada'); sfx('whoosh');
+      burst(50,40,16); burst(25,50,10); burst(75,50,10);
+      choicesEl.innerHTML=''; setTimeout(function(){ go('wakeup'); },1200);
+    }
+  }
+  stage.addEventListener('pointermove',function(e){
+    var b=blowState; if(!b||b.done) return;
+    var r=stage.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+    if(b.last){
+      var d=Math.hypot(x-b.last.x,y-b.last.y); b.acc+=d; addWind(d);
+      if(b.acc>22){
+        b.acc=0; var p=document.createElement('div'); p.className='puff';
+        p.style.left=x+'px'; p.style.top=y+'px'; fx.appendChild(p); setTimeout(function(){ p.remove(); },850);
+      }
+    }
+    b.last={x:x,y:y};
+  });
+  stage.addEventListener('pointerleave',function(){ if(blowState) blowState.last=null; });
+  stage.addEventListener('pointerdown',function(){ if(blowState) blowState.last=null; });
+
+  // ---- ending ----
+  function showEnd(){
+    sfx('tada'); burst(50,40,18); startConfetti();
+    var q1 = choice==='hello'
+      ? 'You said hello to the Sun first, which was kind. But Hanuman still tried to eat the Sun. What could he have done instead?'
+      : 'Hanuman took a big bite and the world went dark. What could he have done first?';
+    var casts=[
+      {k:'hano', name:'Hanuman', img:'/play/hanuman-and-the-sun/img/hanuman.webp', fact:'Hanuman is brave, strong and always curious.'},
+      {k:'sun', name:'The Sun', img:'/play/hanuman-and-the-sun/img/sun.webp', fact:'The Sun gives light and warmth to the whole world.'},
+      {k:'indra', name:'Indra', img:'/play/hanuman-and-the-sun/img/indra.webp', fact:'Indra is the king of the gods and carries a thunderbolt.'}
+    ];
+    extra.innerHTML='<div class="endgrid">'+
+      '<div class="panel"><h2>Meet the friends</h2><div class="casts">'+
+        casts.map(function(c,i){ return '<button class="cast" data-i="'+i+'"><img src="'+c.img+'" alt=""><b>'+c.name+'</b></button>'; }).join('')+
+      '</div></div>'+
+      '<details class="panel"><summary style="cursor:pointer;font:800 1.15rem var(--font-display);color:var(--sun)">For grown-ups: talk about it</summary><ul style="margin-top:8px">'+
+        '<li>'+q1+'</li>'+
+        '<li>Hanuman was sure the Sun was a mango. Was he right? How can we find out when we are not sure?</li>'+
+        '<li>The gods said sorry and made things right. When did you last say sorry? How did it feel?</li>'+
+        '<li>Try a freeze dance: leap like Hanuman, whoosh like the wind, then freeze like a world with no wind.</li>'+
+      '</ul></details>'+
+    '</div>';
+    extra.querySelectorAll('.cast').forEach(function(b){
+      b.addEventListener('click',function(){
+        var c=casts[+b.dataset.i], el=c.k==='hano'?hano:c.k==='sun'?sunEl:indraEl;
+        reaction(el,c.name); narrate(c.fact,false);
+      });
+    });
+    var jai=btn('Jai Hanuman!','big',function(){
+      sfx('tada'); burst(50,40,18); reaction(hano,'Jai Hanuman!'); reaction(sunEl,'Hooray!'); reaction(indraEl,'Hooray!');
+      narrate('Jai Hanuman!',false);
+    });
+    choicesEl.appendChild(jai);
+    choicesEl.appendChild(iconBtn({label:'Play again',icon:'again',go:'title'}));
+    choicesEl.querySelectorAll('.btn')[1].addEventListener('click',function(){ choice=null; });
+    var d=GAME.doll, a=document.createElement('a'); a.className='btn';
+    a.href=d.url+'?utm_source=play&utm_medium=win&utm_campaign='+GAME.slug; a.textContent=d.name+' · '+d.price;
+    a.addEventListener('click',function(){ track('doll_click'); });
+    choicesEl.appendChild(a);
+    var more=document.createElement('a'); more.className='btn alt'; more.href='/play'; more.textContent='More games';
+    choicesEl.appendChild(more);
+    track('game_complete');
+  }
+
+  render('title');
+  track('game_open');
+})();
+</script>
+
+</body></html>

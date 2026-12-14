@@ -1,0 +1,48 @@
+VOICE SCRIPT - record one short clip per page, save as audio/<name>.mp3, then set VOICE = true in index.html.
+Keep each clip under ~12 seconds, in a warm, slow, playful voice.
+Tip: on the eating page the mouth opens on the word 'wide'; on the chin page the chin sparkles on 'chin' and Hanuman spins on 'spun'. Say those words clearly.
+
+audio/title.mp3
+   Come and play with Hanuman! Tap the friends to say hello.
+
+audio/wake.mp3
+   Little Hanuman woke up. His tummy went grumble, grumble!
+
+audio/mango.mp3
+   He saw a big glowing ball in the sky. “A yummy mango!” he said.
+
+audio/ask.mp3
+   Mommy said, “That is the Sun, my dear.” But Hanuman wanted to try anyway!
+
+audio/fly.mp3
+   Whoosh! The wind lifted him up. Tap the stars to fly higher!
+
+audio/arrive.mp3
+   Hanuman reached the Sun! It was so hot! Tap the Sun to cool it down.
+
+audio/hello.mp3
+   “Hello, Sun!” said Hanuman. “Hello, little one! I am the Sun, not a mango!” said the Sun with a smile.
+
+audio/bite.mp3
+   Hanuman tried to eat the Sun! He opened his mouth wide. Gulp! The light went out!
+
+audio/dark.mp3
+   Oh no! The whole world went dark. Tap the sparkles to bring the light back!
+
+audio/indra.mp3
+   Indra, the king of the gods, wanted the light back. Tap Indra to send his thunderbolt!
+
+audio/fall.mp3
+   Boom! The bolt bonked Hanuman’s chin and he spun! “Hanu” means chin, so he was named Hanuman.
+
+audio/wind.mp3
+   Vayu, the wind, was sad. He took all the wind away. Tap the leaves. Do they move?
+
+audio/gifts.mp3
+   The gods said sorry and brought gifts. Drag each gift to Hanuman!
+
+audio/blow.mp3
+   Vayu smiled. “Help me bring the wind back!” Swipe to blow!
+
+audio/wakeup.mp3
+   Whoosh! The wind came back. Hanuman woke up, strong and happy!

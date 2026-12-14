@@ -16,6 +16,13 @@ const nextConfig = {
       },
     ],
   },
+  // Story games are static files in public/play.
+  async rewrites() {
+    return [
+      { source: "/play", destination: "/play/index.html" },
+      { source: "/play/:game", destination: "/play/:game/index.html" },
+    ];
+  },
   // Permanent redirects from the old Shopify store's URLs to the equivalent
   // pages on this site, so bookmarks, old links, and existing Google search
   // rankings survive the move off Shopify instead of 404ing.

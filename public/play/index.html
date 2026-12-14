@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story games for kids · LattuTop Play</title>
+<link rel="stylesheet" href="/play/shared/play.css">
+</head>
+<body>
+<main>
+<h1>Play the stories</h1>
+<p class="sub">Small games for kids and parents, made to play together.</p>
+<div id="list"></div>
+</main>
+<script src="/play/games.js"></script>
+<script src="/play/shared/shell.js"></script>
+<script>
+for (const g of window.LATTU_GAMES) {
+  const live = g.status === "live";
+  const el = document.createElement(live ? "a" : "div");
+  el.className = "card" + (live ? "" : " soon");
+  if (live) el.href = "/play/" + g.slug;
+  el.innerHTML = `<span class="ic">${g.icon}</span><span><b>${g.title}</b><small>${g.blurb}</small><small>${g.meta}</small></span>`;
+  document.getElementById("list").append(el);
+}
+</script>
+</body>
+</html>
