@@ -3,30 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ramayana Trek · LattuTop Play</title>
+<title>Sri Ram's Journey to Lanka · LattuTop Play</title>
 <link rel="stylesheet" href="/play/shared/play.css">
 </head>
 <body data-game="ramayana-trek">
 <main>
 <style>
-#board{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:10px 0}
-.sq{aspect-ratio:1;border-radius:8px;background:#fff;border:1px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center;font-size:20px}
-.sq i{position:absolute;top:1px;left:4px;font:11px system-ui;color:var(--soft);font-style:normal}
-.sq.up{background:#e3f0d8}.sq.down{background:#f8ddd2}.sq.goal{background:var(--gold)}
-.sq em{position:absolute;bottom:0;right:1px;font-size:16px;font-style:normal;display:flex}
-#msg{min-height:72px;text-align:center}
+#view{position:relative;overflow:hidden;border-radius:14px;aspect-ratio:1;background:#2a9fd6}
+#board{position:absolute;inset:0;transform-origin:0 0;transition:transform .35s ease}
+#board>img{display:block;width:100%}
+.peg{position:absolute;width:3.2%;aspect-ratio:3/4;transform:translate(-50%,-75%);transition:left .24s,top .24s}
+.peg::before,.peg::after{content:"";position:absolute;background:var(--c);border:1px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.peg::before{width:64%;aspect-ratio:1;border-radius:50%;left:18%;top:0;z-index:1}
+.peg::after{left:0;right:0;bottom:0;height:62%;border-radius:50% 50% 20% 20%}
+.peg.active{z-index:3;animation:hop .9s infinite}
+@keyframes hop{50%{margin-top:-1.4%}}
+#card{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);z-index:5;background:#fff8e8;border:3px solid var(--gold);border-radius:18px;padding:14px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#card span{display:block;font-size:40px}#card b{display:block;font-size:22px}
+#who{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+#who span{border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;background:#fff}
+#who span.on{border-color:var(--ink);font-weight:700}
+#who i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#die{font-size:54px;line-height:1}#msg{min-height:48px;margin:6px 0}
 .center{text-align:center}
 </style>
-<h1>Ramayana Trek</h1>
-<p class="sub">Reach Sita first. Green squares help you on, red squares send you back.</p>
+<h1>Sri Ram's Journey to Lanka</h1>
+<p class="sub">Roll, move, and be first to reach Lanka. Pass the phone to the next player after each turn.</p>
 <div id="setup" class="center">
   <p>How many players?</p>
-  <button class="btn" data-n="1">1</button> <button class="btn" data-n="2">2</button> <button class="btn" data-n="3">3</button>
+  <button class="btn" data-n="2">2</button> <button class="btn" data-n="3">3</button> <button class="btn" data-n="4">4</button>
+  <p><img src="/play/ramayana-trek/board.webp" alt="Game board from Ayodhya to Lanka" style="width:100%;border-radius:14px"></p>
 </div>
 <div id="game" hidden>
-  <div id="board"></div>
-  <p id="msg" aria-live="polite"></p>
-  <div class="center"><button class="btn" id="roll">Roll the dice</button></div>
+  <div id="who"></div>
+  <div id="view">
+    <div id="board"><img src="/play/ramayana-trek/board.webp" alt="Game board"></div>
+    <div id="card" hidden></div>
+  </div>
+  <div class="center">
+    <div id="die" aria-hidden="true">⚂</div>
+    <p id="msg" aria-live="polite"></p>
+    <p><button class="btn" id="roll">Roll the dice</button></p>
+    <p><button class="btn alt" id="zoom">See full board</button></p>
+  </div>
 </div>
 <div data-doll></div>
 </main>

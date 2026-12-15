@@ -1,72 +1,139 @@
 (function () {
-  const GOAL = 36, COLS = 6;
-  const HEROES = [["Ram", "🏹"], ["Lakshman", "🛡️"], ["Hanuman", "🐒"]];
-  // from: [to, what happened]
-  const JUMPS = {
-    3: [11, "Guha the boatman rows you across the Ganga."],
-    8: [2, "The golden deer leads you the wrong way."],
-    14: [20, "Jatayu tells you which way Sita was taken."],
-    17: [10, "Surpanakha stirs up trouble. Go back."],
-    19: [27, "Hanuman leaps across the ocean!"],
-    25: [18, "The sea is rough. Back to the shore."],
-    28: [33, "The vanar army builds the bridge to Lanka."],
-    34: [24, "Kumbhakarna wakes up and blocks the road."],
-  };
+  const SIZE = 1254, GOAL = 100; // board.webp is 1254px square
   const $ = (id) => document.getElementById(id);
-  let players = [], turn = 0, busy = false;
 
-  function draw() {
-    const board = $("board");
-    board.innerHTML = "";
-    for (let row = COLS - 1; row >= 0; row--) {
-      for (let col = 0; col < COLS; col++) {
-        const n = row * COLS + (row % 2 ? COLS - col : col + 1);
-        const jump = JUMPS[n];
-        const sq = document.createElement("div");
-        sq.className = "sq" + (jump ? (jump[0] > n ? " up" : " down") : "") + (n === GOAL ? " goal" : "");
-        const here = players.filter((p) => p.pos === n).map((p) => p.icon).join("");
-        sq.innerHTML = `<i>${n}</i>${n === GOAL ? "🌸" : jump ? (jump[0] > n ? "⬆" : "⬇") : ""}<em>${here}</em>`;
-        board.append(sq);
-      }
-    }
+  // Centre of every square on the board art, in image pixels.
+  const POS = [null, [103, 172]];
+  const row = (y, xs) => xs.forEach((x) => POS.push([x, y]));
+  row(186, [242, 344, 445, 542, 638, 735, 838, 947, 1055]);            // 2-10
+  row(263, [1125, 1027, 908, 792, 668, 544, 445, 344, 242, 139]);      // 11-20
+  POS.push([119, 352]);                                                // 21
+  row(367, [272, 428, 515, 603, 692, 825, 952, 1036, 1121]);           // 22-30
+  row(478, [1066, 983, 905, 825, 722, 625, 531, 438, 346, 180]);       // 31-40 (36 shares the Jatayu tile)
+  row(582, [135, 225, 315, 408, 502, 597, 785, 961, 1033, 1113]);      // 41-50
+  row(678, [1122, 973, 823, 742, 657, 575, 490, 401, 272, 141]);       // 51-60
+  POS.push([129, 762]);                                                // 61
+  row(774, [227, 328, 421, 514, 605, 770, 926, 1008, 1096]);           // 62-70
+  row(858, [1042, 955, 866, 730, 596, 510, 425, 338, 248, 163]);       // 71-80
+  POS.push([179, 938]);                                                // 81
+  row(948, [271, 364, 456, 546, 640, 766, 890, 974, 1056]);            // 82-90
+  row(1036, [1000, 929, 855, 781, 700, 619, 541, 458, 375, 243]);      // 91-100
+
+  // Special squares, exactly as printed on the board. to = move there, skip = miss a turn.
+  const EVENTS = {
+    13: { to: 3, icon: "🐍", title: "Snake!", text: "Go back to 3." },
+    15: { skip: true, icon: "🌳", title: "Lost in the forest", text: "Skip 1 turn." },
+    22: { to: 24, icon: "🛖", title: "Panchvati", text: "Enjoy the forest. Move ahead 2." },
+    27: { skip: true, icon: "👹", title: "Rakshasa attack!", text: "Miss a turn." },
+    35: { to: 40, icon: "🦅", title: "Jatayu's flight!", text: "Fly to 40." },
+    40: { to: 42, icon: "👑", title: "Bali encounter", text: "Move ahead 2." },
+    47: { to: 50, icon: "🐒", title: "Meet Hanuman", text: "Move ahead 3." },
+    52: { to: 50, icon: "⚠️", title: "Surpanakha", text: "Go back 2." },
+    59: { skip: true, icon: "🌲", title: "Dandakaranya", text: "Lost in the forest. Skip 1 turn." },
+    67: { skip: true, icon: "🪨", title: "Ram Setu", text: "Miss a turn." },
+    74: { to: 68, icon: "🏹", title: "Lakshman Shakti", text: "Go back to 68." },
+    87: { skip: true, icon: "🌉", title: "Build Ram Setu", text: "Miss a turn." },
+  };
+  const COLOURS = [["Red", "#d62d20"], ["Blue", "#1668d8"], ["Green", "#1f9d3a"], ["Yellow", "#f2b705"]];
+  const DICE = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+  let players = [], turn = 0, busy = false, zoom = true;
+  const wait = (ms) => new Promise((r) => setTimeout(r, window.LATTU_FAST ? 1 : ms));
+  const say = (text) => ($("msg").textContent = text);
+
+  function place() {
+    players.forEach((p) => {
+      const mates = players.filter((q) => q.pos === p.pos);
+      const i = mates.indexOf(p);
+      const dx = mates.length > 1 ? (i % 2 ? 17 : -17) : 0;
+      const dy = mates.length > 2 ? (i < 2 ? -15 : 15) : 0;
+      p.el.style.left = ((POS[p.pos][0] + dx) / SIZE) * 100 + "%";
+      p.el.style.top = ((POS[p.pos][1] + dy) / SIZE) * 100 + "%";
+    });
   }
 
-  const prompt = () => `${players[turn].icon} ${players[turn].name}'s turn`;
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Zoomed view keeps the moving peg in the middle without showing past the board's edges.
+  function focus() {
+    const k = zoom ? 2.3 : 1;
+    const [x, y] = POS[players[turn].pos];
+    const shift = (v) => Math.min(0, Math.max(1 - k, 0.5 - (v / SIZE) * k)) * 100;
+    $("board").style.transform = `translate(${shift(x)}%, ${shift(y)}%) scale(${k})`;
+  }
+
+  function showTurn() {
+    const p = players[turn];
+    $("who").innerHTML = players
+      .map((q, i) => `<span class="${i === turn ? "on" : ""}"><i style="background:${q.colour}"></i>${q.name} · ${q.pos}${q.skip ? " ⏸" : ""}</span>`)
+      .join("");
+    $("roll").textContent = p.skip ? `${p.name} misses this turn. Pass` : `${p.name}: roll the dice`;
+    $("roll").style.background = p.colour;
+    $("roll").style.color = p.name === "Yellow" ? "#3b2416" : "#fff";
+    players.forEach((q) => q.el.classList.toggle("active", q === p));
+    focus();
+  }
+
+  async function popup(e, p) {
+    $("card").innerHTML = `<span>${e.icon}</span><b>${e.title}</b>${p.name}: ${e.text}`;
+    $("card").hidden = false;
+    await wait(1800);
+    $("card").hidden = true;
+  }
 
   async function roll() {
     if (busy) return;
     busy = true;
     $("roll").disabled = true;
     const p = players[turn];
-    const dice = 1 + Math.floor(Math.random() * 6);
-    p.pos = Math.min(GOAL, p.pos + dice);
-    let text = `${p.icon} ${p.name} rolled a ${dice}.`;
-    $("msg").textContent = text;
-    draw();
-    const jump = JUMPS[p.pos];
-    if (jump) {
-      await wait(700);
-      p.pos = jump[0];
-      text += " " + jump[1];
-      $("msg").textContent = text;
-      draw();
+    if (p.skip) {
+      p.skip = false;
+      say(`${p.name} waited out the turn.`);
+    } else {
+      for (let i = 0; i < 6; i++) { $("die").textContent = DICE[Math.floor(Math.random() * 6)]; await wait(70); }
+      const dice = 1 + Math.floor(Math.random() * 6);
+      $("die").textContent = DICE[dice - 1];
+      say(`${p.name} rolled ${dice}.`);
+      const target = Math.min(GOAL, p.pos + dice);
+      while (p.pos < target) { p.pos++; place(); focus(); await wait(260); }
+      // A move can land on another special square (Jatayu drops you on Bali).
+      let e;
+      while ((e = EVENTS[p.pos])) {
+        await popup(e, p);
+        say(`${e.title}: ${p.name}, ${e.text.toLowerCase()}`);
+        if (e.skip) { p.skip = true; break; }
+        p.pos = e.to; place(); focus(); await wait(600);
+      }
+      if (p.pos === GOAL) {
+        showTurn();
+        return window.LattuPlay.finish(`${p.name} reached Lanka first! 🎉`);
+      }
     }
-    if (p.pos === GOAL) return window.LattuPlay.finish(`${p.icon} ${p.name} reached Sita!`);
+    await wait(500);
     turn = (turn + 1) % players.length;
-    $("msg").textContent = `${text} Next: ${prompt()}.`;
+    showTurn();
     busy = false;
     $("roll").disabled = false;
   }
 
   document.querySelectorAll("[data-n]").forEach((b) => b.addEventListener("click", () => {
-    players = HEROES.slice(0, +b.dataset.n).map(([name, icon]) => ({ name, icon, pos: 1 }));
+    players = COLOURS.slice(0, +b.dataset.n).map(([name, colour]) => {
+      const el = document.createElement("div");
+      el.className = "peg";
+      el.style.setProperty("--c", colour);
+      $("board").append(el);
+      return { name, colour, pos: 1, skip: false, el };
+    });
     $("setup").hidden = true;
     $("game").hidden = false;
     document.querySelector("[data-doll]").hidden = true;
-    $("msg").textContent = prompt();
-    draw();
+    place();
+    showTurn();
+    say("Everyone starts at Ayodhya.");
     window.LattuPlay.track("game_start");
   }));
   $("roll").addEventListener("click", roll);
+  $("zoom").addEventListener("click", () => {
+    zoom = !zoom;
+    $("zoom").textContent = zoom ? "See full board" : "Follow my peg";
+    focus();
+  });
 })();
