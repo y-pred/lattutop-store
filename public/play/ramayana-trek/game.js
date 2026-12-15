@@ -10,7 +10,7 @@
   POS.push([119, 352]);                                                // 21
   row(367, [272, 427, 512, 647, 781, 866, 951, 1036, 1121]);           // 22-30
   row(478, [1025, 901, 822, 743, 604, 464, 385, 306, 227, 140]);       // 31-40
-  row(582, [156, 284, 365, 445, 526, 606, 785, 961, 1033, 1113]);      // 41-50
+  row(582, [176, 320, 393, 465, 538, 610, 785, 961, 1033, 1113]);      // 41-50
   row(678, [1122, 1030, 927, 823, 720, 616, 513, 409, 272, 141]);      // 51-60
   POS.push([129, 762]);                                                // 61
   row(774, [227, 328, 421, 514, 605, 770, 926, 1008, 1096]);           // 62-70
@@ -18,6 +18,9 @@
   POS.push([179, 938]);                                                // 81
   row(948, [271, 364, 456, 546, 640, 766, 890, 974, 1056]);            // 82-90
   row(1036, [1000, 929, 855, 781, 700, 619, 541, 458, 375, 243]);      // 91-100
+
+  // The route runs from top right to bottom right, so flip the columns above.
+  POS.forEach((p) => p && (p[0] = SIZE - p[0]));
 
   // Special squares, exactly as printed on the board. to = move there, skip = miss a turn.
   const EVENTS = {
@@ -27,7 +30,7 @@
     25: { to: 23, icon: "⚠️", title: "Surpanakha", text: "Go back 2." },
     31: { skip: true, icon: "👹", title: "Rakshasa attack!", text: "Miss a turn." },
     35: { to: 40, icon: "🦅", title: "Jatayu's flight!", text: "Fly to 40." },
-    41: { to: 43, icon: "👑", title: "Bali encounter", text: "Move ahead 2." },
+    41: { to: 43, icon: "🦍", title: "Bali encounter", text: "Move ahead 2." },
     47: { to: 50, icon: "🐒", title: "Meet Hanuman", text: "Move ahead 3." },
     59: { skip: true, icon: "🌲", title: "Dandakaranya", text: "Lost in the forest. Skip 1 turn." },
     67: { skip: true, icon: "🪨", title: "Ram Setu", text: "Miss a turn." },
