@@ -14,10 +14,10 @@
   row(678, [1122, 1030, 927, 823, 720, 616, 513, 409, 272, 141]);      // 51-60
   POS.push([129, 762]);                                                // 61
   row(774, [227, 328, 421, 514, 605, 770, 926, 1008, 1096]);           // 62-70
-  row(858, [1042, 955, 866, 730, 596, 510, 425, 338, 248, 163]);       // 71-80
+  row(858, [1042, 959, 874, 789, 703, 618, 533, 448, 363, 213]);       // 71-80
   POS.push([179, 938]);                                                // 81
-  row(948, [271, 364, 456, 546, 640, 766, 890, 974, 1056]);            // 82-90
-  row(1036, [1000, 929, 855, 781, 700, 619, 541, 458, 375, 243]);      // 91-100
+  row(948, [273, 373, 472, 571, 670, 770, 869, 968, 1056]);            // 82-90
+  row(1036, [1000, 870, 744, 681, 618, 555, 492, 429, 366, 243]);      // 91-100
 
   // The route runs from top right to bottom right, so flip the columns above.
   POS.forEach((p) => p && (p[0] = SIZE - p[0]));
@@ -33,9 +33,9 @@
     41: { to: 43, icon: "🦍", title: "Bali encounter", text: "Move ahead 2." },
     47: { to: 50, icon: "🐒", title: "Meet Hanuman", text: "Move ahead 3." },
     59: { skip: true, icon: "🌲", title: "Dandakaranya", text: "Lost in the forest. Skip 1 turn." },
-    67: { skip: true, icon: "🪨", title: "Ram Setu", text: "Miss a turn." },
-    74: { to: 68, icon: "🏹", title: "Lakshman Shakti", text: "Go back to 68." },
-    87: { skip: true, icon: "🌉", title: "Build Ram Setu", text: "Miss a turn." },
+    67: { skip: true, icon: "👹", title: "Rakshasa encounter!", text: "Miss a turn." },
+    80: { skip: true, icon: "🌉", title: "Build Ram Setu", text: "Miss a turn." },
+    92: { to: 82, icon: "🏹", title: "Lakshman Shakti", text: "Go back to 82." },
   };
   const COLOURS = [["Red", "#d62d20"], ["Blue", "#1668d8"], ["Green", "#1f9d3a"], ["Yellow", "#f2b705"]];
   const DICE = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
