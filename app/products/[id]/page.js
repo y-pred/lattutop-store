@@ -56,6 +56,21 @@ export default async function ProductPage({ params }) {
           </p>
           <AddToCartForm product={product} />
 
+          {product.id === "journey-to-lanka-board-game" && (
+            <div className="lt-detail-block lt-try-digital">
+              <h4>
+                <Sparkles size={15} /> Try it free before you buy
+              </h4>
+              <p className="lt-story-text lt-story-text-sm">
+                Play the digital version of Sri Ram&apos;s Journey to Lanka on your phone, with 2–4 players.
+              </p>
+              {/* /play is served outside the Next router, so a plain link */}
+              <a href="/play/ramayana-trek" className="lt-btn lt-btn-candy">
+                Play the digital board game →
+              </a>
+            </div>
+          )}
+
           {product.features?.length > 0 && (
             <div className="lt-detail-block">
               <h4>
