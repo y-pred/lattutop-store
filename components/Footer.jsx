@@ -20,6 +20,7 @@ export default function Footer() {
           <Link href="/kids">Kids Dolls</Link>
           <Link href="/collectibles">Collectibles</Link>
           <Link href="/b2b">Bulk & B2B</Link>
+          <a href="/play">Play</a>
         </div>
         <div className="lt-footer-col">
           <h5>Info</h5>

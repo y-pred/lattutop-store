@@ -13,6 +13,8 @@ const NAV = [
   { href: "/kids", label: "Kids Dolls" },
   { href: "/collectibles", label: "Collectibles" },
   { href: "/b2b", label: "Bulk & B2B" },
+  // /play is a set of static pages outside Next's router, so it uses a plain <a>.
+  { href: "/play", label: "Play", plain: true },
 ];
 
 export default function Header() {
@@ -62,7 +64,11 @@ export default function Header() {
         </Link>
 
         <nav className={"lt-nav" + (menuOpen ? " lt-nav-open" : "")}>
-          {NAV.map((n) => (
+          {NAV.map((n) => n.plain ? (
+            <a key={n.href} href={n.href} className="lt-nav-link">
+              {n.label}
+            </a>
+          ) : (
             <Link
               key={n.href}
               href={n.href}

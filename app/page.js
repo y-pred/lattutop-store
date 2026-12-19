@@ -74,6 +74,17 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="lt-section lt-play-promo">
+        <p className="lt-eyebrow">New: Play</p>
+        <h2 className="lt-section-title">Play the stories, then bring them home.</h2>
+        <p className="lt-play-copy">
+          Free little games for kids and parents: Hanuman and the Sun, and a board game from Ayodhya to Lanka.
+        </p>
+        <a href="/play" className="lt-btn lt-btn-candy">
+          Play free games →
+        </a>
+      </section>
+
       <section className="lt-section lt-kids-zone">
         <p className="lt-eyebrow">Our Toys</p>
         <h2 className="lt-section-title">Cultural stories, hand-painted in wood.</h2>

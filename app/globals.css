@@ -274,3 +274,7 @@
 @media (prefers-reduced-motion: reduce){
   .lt-app *{ transition:none !important; animation:none !important; }
 }
+
+.lt-play-promo{ text-align:center; padding-top:48px; padding-bottom:8px; }
+.lt-play-promo .lt-section-title{ margin-left:auto; margin-right:auto; }
+.lt-play-copy{ max-width:560px; margin:0 auto 20px; color:var(--ink-soft); }
